@@ -25,6 +25,7 @@ import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.MainCredential
 import com.kunzisoft.keepass.database.element.MasterCredential
 import com.kunzisoft.keepass.database.exception.DatabaseException
+import com.kunzisoft.keepass.gitsync.GitSync
 import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.tasks.ActionRunnable
 import com.kunzisoft.keepass.tasks.ProgressTaskUpdater
@@ -76,6 +77,8 @@ open class SaveDatabaseRunnable(
                 // Indicate data was saved only if it's not a new location
                 if (databaseCopyUri == null) {
                     database.indicateUpToDateData()
+                    // GitSync: send the saved file to GitHub (in the background)
+                    GitSync.afterSave(context, database.fileUri)
                 }
             } catch (e: DatabaseException) {
                 setError(e)

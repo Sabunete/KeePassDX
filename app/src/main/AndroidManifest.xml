@@ -7,6 +7,9 @@
       android:normalScreens="true"
       android:largeScreens="true"
       android:anyDensity="true" />
+    <!-- GitSync: only used to talk to api.github.com -->
+    <uses-permission
+        android:name="android.permission.INTERNET" />
     <uses-permission
         android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission
@@ -190,6 +193,10 @@
         <activity
             android:name="com.kunzisoft.keepass.settings.SettingsActivity"
             android:exported="false" />
+        <activity
+            android:name="com.kunzisoft.keepass.gitsync.GitSyncActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name="com.kunzisoft.keepass.settings.DeviceUnlockSettingsActivity"
             android:exported="false" />

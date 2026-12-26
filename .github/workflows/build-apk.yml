@@ -1,0 +1,85 @@
+# GitSync: builds the APK on GitHub, so no Android Studio is needed.
+# Open the Actions tab, pick "Gerar APK" and download the "KeePassDX-Sync" file at the end of the run.
+name: Gerar APK
+
+on:
+  push:
+    branches: [ "main", "master", "gitsync/**" ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # One time only: create the signing key, encrypt it with SIGNING_PASSWORD and keep it in the repo,
+      # so every APK has the same signature and installs over the previous one.
+      - name: Criar a chave de assinatura (só na primeira vez)
+        if: env.SIGNING_PASSWORD != '' && github.event_name != 'pull_request' && hashFiles('signing/gitsync.jks.enc') == ''
+        run: |
+          mkdir -p signing
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/gitsync.jks" -alias gitsync \
+            -keyalg RSA -keysize 4096 -validity 36500 \
+            -storepass "$SIGNING_PASSWORD" -keypass "$SIGNING_PASSWORD" \
+            -dname "CN=KeePassDX Sync"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt \
+            -in "$RUNNER_TEMP/gitsync.jks" -out signing/gitsync.jks.enc -pass env:SIGNING_PASSWORD
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add signing/gitsync.jks.enc
+          git commit -m "Adiciona a chave de assinatura cifrada"
+          git push origin HEAD:${{ github.ref_name }}
+
+      - name: Preparar a chave de assinatura
+        id: signing
+        if: env.SIGNING_PASSWORD != ''
+        run: |
+          if [ -f signing/gitsync.jks.enc ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+              -in signing/gitsync.jks.enc -out "$RUNNER_TEMP/gitsync.jks" -pass env:SIGNING_PASSWORD
+            echo "GITSYNC_KEYSTORE_FILE=$RUNNER_TEMP/gitsync.jks" >> "$GITHUB_ENV"
+            echo "GITSYNC_KEYSTORE_PASSWORD=$SIGNING_PASSWORD" >> "$GITHUB_ENV"
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Gerar APK assinado
+        if: steps.signing.outputs.ready == 'true'
+        run: ./gradlew --no-daemon assembleLibreRelease
+
+      - name: Gerar APK de teste (sem a senha SIGNING_PASSWORD)
+        if: steps.signing.outputs.ready != 'true'
+        run: ./gradlew --no-daemon assembleLibreDebug
+
+      - name: Guardar o APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KeePassDX-Sync
+          path: app/build/outputs/apk/libre/*/*.apk
+          retention-days: 30
+
+      - name: Resumo
+        run: |
+          if [ "${{ steps.signing.outputs.ready }}" = "true" ]; then
+            echo "APK assinado com a sua chave. Ele instala por cima da versão anterior." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "APK de teste, com uma assinatura que muda a cada execução. Para instalar por cima da versão anterior, crie o segredo SIGNING_PASSWORD (veja o GITSYNC.md)." >> "$GITHUB_STEP_SUMMARY"
+          fi

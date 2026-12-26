@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GitSync: entry to the GitHub synchronisation screen (personal fork) -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+        <item android:id="@+id/menu_gitsync"
+            android:icon="@drawable/ic_downloading_white_24dp"
+            android:title="@string/gitsync_title"
+            android:orderInCategory="72"
+            app:iconTint="?attr/colorControlNormal"
+            app:showAsAction="never" />
+</menu>

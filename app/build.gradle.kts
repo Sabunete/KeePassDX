@@ -36,9 +36,26 @@ android {
         manifestPlaceholders["credentialManagerPackage"] = credManagerPackage
     }
 
+    // GitSync: the release APK is signed with the key the GitHub Actions workflow
+    // decrypts in the runner. Nothing secret is stored in this file.
+    val gitSyncKeystore = System.getenv("GITSYNC_KEYSTORE_FILE")
+    signingConfigs {
+        if (!gitSyncKeystore.isNullOrBlank()) {
+            create("gitsync") {
+                storeFile = file(gitSyncKeystore)
+                storePassword = System.getenv("GITSYNC_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("GITSYNC_KEY_ALIAS") ?: "gitsync"
+                keyPassword = System.getenv("GITSYNC_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (!gitSyncKeystore.isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("gitsync")
+            }
         }
     }
 
@@ -55,7 +72,8 @@ android {
     productFlavors {
         create("libre") {
             dimension = "version"
-            applicationIdSuffix = ".libre"
+            // GitSync: own package name, so it installs next to the official KeePassDX
+            applicationIdSuffix = ".libre.gitsync"
             buildConfigField("String", "BUILD_VERSION", "\"libre\"")
             buildConfigField("boolean", "CLOSED_STORE", "false")
             buildConfigField(
