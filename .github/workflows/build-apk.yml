@@ -67,7 +67,8 @@ jobs:
 
       - name: Gerar APK de teste (sem a senha SIGNING_PASSWORD)
         if: steps.signing.outputs.ready != 'true'
-        run: ./gradlew --no-daemon assembleLibreDebug
+        # lintVital also checks what the signed release build checks
+        run: ./gradlew --no-daemon assembleLibreDebug lintVitalLibreRelease
 
       - name: Guardar o APK
         uses: actions/upload-artifact@v4
