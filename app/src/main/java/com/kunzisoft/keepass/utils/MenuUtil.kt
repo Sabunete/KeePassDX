@@ -26,6 +26,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.activities.AboutActivity
+import com.kunzisoft.keepass.gitsync.GitSyncActivity
 import com.kunzisoft.keepass.settings.SettingsActivity
 import com.kunzisoft.keepass.utils.AppUtil.openContributionLink
 
@@ -33,6 +34,7 @@ object MenuUtil {
 
     fun defaultMenuInflater(inflater: MenuInflater, menu: Menu) {
         inflater.inflate(R.menu.settings, menu)
+        inflater.inflate(R.menu.gitsync, menu)
         inflater.inflate(R.menu.about, menu)
     }
 
@@ -46,6 +48,9 @@ object MenuUtil {
             R.id.menu_app_settings -> {
                 // To avoid flickering when launch settings in a LockingActivity
                 SettingsActivity.launch(activity, timeoutEnable)
+            }
+            R.id.menu_gitsync -> {
+                GitSyncActivity.launch(activity)
             }
             R.id.menu_about -> {
                 val intent = Intent(activity, AboutActivity::class.java)

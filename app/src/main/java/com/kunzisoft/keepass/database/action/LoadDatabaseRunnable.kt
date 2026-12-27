@@ -25,6 +25,7 @@ import com.kunzisoft.keepass.database.ContextualDatabase
 import com.kunzisoft.keepass.database.MainCredential
 import com.kunzisoft.keepass.database.element.MasterCredential
 import com.kunzisoft.keepass.database.exception.UnknownDatabaseLocationException
+import com.kunzisoft.keepass.gitsync.GitSync
 import com.kunzisoft.keepass.hardware.HardwareKey
 import com.kunzisoft.keepass.tasks.ActionRunnable
 import com.kunzisoft.keepass.tasks.ProgressTaskUpdater
@@ -50,6 +51,8 @@ class LoadDatabaseRunnable(
 
     override fun onActionRun() {
         try {
+            // GitSync: bring the newer version from GitHub before reading the file
+            GitSync.beforeOpen(context, mDatabaseUri)
             val contentResolver = context.contentResolver
             val databaseStream = contentResolver.getUriInputStream(mDatabaseUri)
                 ?: throw UnknownDatabaseLocationException()

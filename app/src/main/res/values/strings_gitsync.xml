@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts of the GitHub synchronisation (personal fork, Portuguese only) -->
+<resources>
+    <string name="gitsync_title" translatable="false">Sincronizar com GitHub</string>
+    <string name="gitsync_intro" translatable="false">O cofre fica num repositório privado seu no GitHub. O app baixa a versão do GitHub ao abrir o cofre e envia a nova versão depois de cada salvamento. Se os dois lados mudarem, nada é sobrescrito: você escolhe o que fazer.</string>
+
+    <string name="gitsync_section_repo" translatable="false">Repositório privado do cofre</string>
+    <string name="gitsync_repo_hint" translatable="false">usuário/repositório (ex.: Sabunete/meu-cofre)</string>
+    <string name="gitsync_branch_hint" translatable="false">Branch (vazio usa o padrão do repositório)</string>
+    <string name="gitsync_path_hint" translatable="false">Arquivo no repositório (cofre.kdbx)</string>
+    <string name="gitsync_token_hint" translatable="false">Token do GitHub (github_pat_…)</string>
+    <string name="gitsync_token_saved_hint" translatable="false">Token salvo. Cole outro só para trocar</string>
+    <string name="gitsync_token_help" translatable="false">Use um token fine-grained com acesso só a esse repositório e permissão Contents: Read and write. Ele fica cifrado neste aparelho e não entra em backups.</string>
+    <string name="gitsync_save_settings" translatable="false">Salvar configurações</string>
+    <string name="gitsync_saved" translatable="false">Configurações salvas</string>
+    <string name="gitsync_test" translatable="false">Testar conexão</string>
+
+    <string name="gitsync_section_local" translatable="false">Arquivo do cofre neste aparelho</string>
+    <string name="gitsync_local_none" translatable="false">Nenhum arquivo escolhido</string>
+    <string name="gitsync_pick_existing" translatable="false">Escolher arquivo existente</string>
+    <string name="gitsync_create_new" translatable="false">Criar arquivo novo para receber o cofre</string>
+    <string name="gitsync_use_open" translatable="false">Usar o cofre aberto agora</string>
+    <string name="gitsync_open_vault" translatable="false">Abrir este cofre</string>
+
+    <string name="gitsync_section_auto" translatable="false">Automático</string>
+    <string name="gitsync_auto_download" translatable="false">Baixar do GitHub ao abrir o cofre</string>
+    <string name="gitsync_auto_upload" translatable="false">Enviar ao GitHub depois de salvar</string>
+
+    <string name="gitsync_section_manual" translatable="false">Agora</string>
+    <string name="gitsync_download_now" translatable="false">Baixar do GitHub</string>
+    <string name="gitsync_upload_now" translatable="false">Enviar ao GitHub</string>
+    <string name="gitsync_resolve" translatable="false">Resolver conflito</string>
+    <string name="gitsync_last_status" translatable="false">Última sincronização: %1$s (%2$s)</string>
+
+    <string name="gitsync_status_not_configured" translatable="false">Configure o repositório, o token e o arquivo do cofre primeiro.</string>
+    <string name="gitsync_status_up_to_date" translatable="false">O aparelho e o GitHub já têm a mesma versão.</string>
+    <string name="gitsync_status_downloaded" translatable="false">Versão do GitHub baixada para o aparelho.</string>
+    <string name="gitsync_status_uploaded" translatable="false">Versão do aparelho enviada ao GitHub.</string>
+    <string name="gitsync_status_local_ahead" translatable="false">O aparelho tem uma versão mais nova que ainda não foi enviada.</string>
+    <string name="gitsync_status_remote_missing" translatable="false">O arquivo ainda não existe no GitHub. Use Enviar ao GitHub para criá-lo.</string>
+    <string name="gitsync_status_conflict" translatable="false">Conflito: o cofre mudou no GitHub e neste aparelho. Nada foi sobrescrito.</string>
+    <string name="gitsync_status_download_error" translatable="false">Não consegui baixar: %1$s</string>
+    <string name="gitsync_status_upload_error" translatable="false">Não consegui enviar: %1$s</string>
+    <string name="gitsync_status_copy_saved" translatable="false">Versão do GitHub salva em outro arquivo. Mescle no cofre e salve para enviar.</string>
+    <string name="gitsync_status_other_file" translatable="false">Este cofre não é o arquivo escolhido em Sincronizar com GitHub, então não foi enviado. Abra a tela e toque em Usar o cofre aberto agora.</string>
+    <string name="gitsync_missing_repo" translatable="false">Falta preencher o repositório (usuário/nome) e tocar em Salvar configurações.</string>
+    <string name="gitsync_missing_token" translatable="false">Falta colar o token e tocar em Salvar configurações.</string>
+    <string name="gitsync_missing_token_unreadable" translatable="false">Não consegui ler o token salvo neste aparelho. Cole o token de novo e toque em Salvar configurações.</string>
+    <string name="gitsync_missing_file" translatable="false">Falta escolher o arquivo do cofre neste aparelho (ou abrir o cofre uma vez, que ele é escolhido sozinho).</string>
+    <string name="gitsync_open_now" translatable="false">Cofre aberto agora: %1$s</string>
+    <string name="gitsync_open_now_linked" translatable="false">Cofre aberto agora: %1$s (é o que sincroniza)</string>
+    <string name="gitsync_test_ok" translatable="false">Conexão certa: o repositório é privado e o token funciona.</string>
+
+    <string name="gitsync_toast_downloaded" translatable="false">Cofre atualizado com a versão do GitHub</string>
+    <string name="gitsync_toast_uploaded" translatable="false">Cofre enviado ao GitHub</string>
+    <string name="gitsync_toast_conflict" translatable="false">Conflito com o GitHub: nada foi sobrescrito. Abra Sincronizar com GitHub para escolher.</string>
+    <string name="gitsync_toast_download_failed" translatable="false">Não consegui baixar do GitHub (%1$s). Abrindo a cópia do aparelho.</string>
+    <string name="gitsync_toast_upload_failed" translatable="false">Não consegui enviar ao GitHub (%1$s). Vou tentar de novo na próxima vez.</string>
+
+    <string name="gitsync_error_auth" translatable="false">o GitHub recusou o token (vencido ou sem acesso ao repositório)</string>
+    <string name="gitsync_error_not_found" translatable="false">repositório ou branch não encontrado</string>
+    <string name="gitsync_error_offline" translatable="false">sem internet</string>
+    <string name="gitsync_error_public_repo" translatable="false">esse repositório é público. Use um repositório privado para o cofre</string>
+    <string name="gitsync_error_empty_local" translatable="false">o arquivo do aparelho está vazio</string>
+    <string name="gitsync_error_bad_repo" translatable="false">Escreva o repositório como usuário/nome</string>
+    <string name="gitsync_error_close_first" translatable="false">Feche o cofre primeiro (toque no cadeado) e depois baixe. Assim a versão aberta não apaga a que veio do GitHub.</string>
+
+    <string name="gitsync_conflict_title" translatable="false">O cofre mudou nos dois lugares</string>
+    <string name="gitsync_conflict_message" translatable="false">Escolha o que fazer. Em todas as opções, nenhuma versão se perde: o GitHub guarda o histórico do repositório.</string>
+    <string name="gitsync_conflict_use_remote" translatable="false">Usar a do GitHub (a do aparelho vira uma cópia no repositório)</string>
+    <string name="gitsync_conflict_keep_local" translatable="false">Manter a do aparelho e enviar por cima</string>
+    <string name="gitsync_conflict_merge" translatable="false">Salvar a do GitHub em outro arquivo para mesclar</string>
+    <string name="gitsync_conflict_copy_done" translatable="false">Pronto. A versão do aparelho ficou guardada no repositório como %1$s.</string>
+    <string name="gitsync_merge_help" translatable="false">Agora abra o seu cofre, use o menu Mesclar de… com esse arquivo e salve. A versão mesclada vai para o GitHub.</string>
+
+    <string name="gitsync_commit_message" translatable="false">Atualiza o cofre (%1$s)</string>
+    <string name="gitsync_commit_conflict_copy" translatable="false">Guarda a versão do aparelho num conflito</string>
+</resources>

@@ -52,6 +52,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.timepicker.MaterialTimePicker.Builder
+import com.kunzisoft.keepass.gitsync.GitSyncActivity
 import com.kunzisoft.keepass.BuildConfig
 import com.kunzisoft.keepass.R
 import com.kunzisoft.keepass.activities.dialogs.GroupDialogFragment
@@ -345,6 +346,7 @@ class GroupActivity : DatabaseLockActivity() {
         // Menu in drawer
         databaseNavView?.apply {
             inflateMenu(R.menu.settings)
+            inflateMenu(R.menu.gitsync)
             inflateMenu(R.menu.database_extra)
             inflateMenu(R.menu.about)
             inflateMenu(R.menu.contribute)
@@ -353,6 +355,9 @@ class GroupActivity : DatabaseLockActivity() {
                     R.id.menu_app_settings -> {
                         // To avoid flickering when launch settings in a LockingActivity
                         SettingsActivity.launch(this@GroupActivity, true)
+                    }
+                    R.id.menu_gitsync -> {
+                        GitSyncActivity.launch(this@GroupActivity)
                     }
                     R.id.menu_merge_from -> {
                         if (mDatabaseAllowUserVerification) {
