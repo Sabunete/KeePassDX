@@ -64,7 +64,7 @@ object GitSync {
     fun beforeOpen(context: Context, databaseUri: Uri?) {
         try {
             val config = GitSyncConfig(context)
-            if (!config.autoDownload || !config.isConfigured() || !config.isLinkedTo(databaseUri)) {
+            if (!config.autoDownload || !checkLink(context, config, databaseUri)) {
                 return
             }
             val result = pull(context)
@@ -76,6 +76,7 @@ object GitSync {
                     context.getString(R.string.gitsync_toast_download_failed, result.detail),
                     long = true
                 )
+                Status.NOT_CONFIGURED -> toast(context, result.detail, long = true)
                 Status.LOCAL_AHEAD, Status.REMOTE_MISSING -> {
                     // An earlier upload did not go through (offline, for example): try again
                     if (config.autoUpload) {
@@ -96,13 +97,34 @@ object GitSync {
     fun afterSave(context: Context, databaseUri: Uri?) {
         try {
             val config = GitSyncConfig(context)
-            if (!config.autoUpload || !config.isConfigured() || !config.isLinkedTo(databaseUri)) {
+            if (!config.autoUpload || !checkLink(context, config, databaseUri)) {
                 return
             }
             pushInBackground(context)
         } catch (e: Exception) {
             Log.e(TAG, "Sync after save failed", e)
         }
+    }
+
+    /**
+     * Decides whether this vault is the one to sync, and says why not when it isn't,
+     * instead of skipping in silence.
+     */
+    private fun checkLink(context: Context, config: GitSyncConfig, databaseUri: Uri?): Boolean {
+        if (databaseUri == null || !config.hasRemote()) return false
+        if (config.localUri == null) {
+            // Repository and token are set but no device file was chosen: use this vault
+            config.localUri = databaseUri
+            config.forgetSyncState()
+            Log.i(TAG, "Vault linked automatically to $databaseUri")
+            return true
+        }
+        if (!config.isLinkedTo(databaseUri)) {
+            config.lastStatus = context.getString(R.string.gitsync_status_other_file)
+            toast(context, R.string.gitsync_status_other_file, long = true)
+            return false
+        }
+        return true
     }
 
     private fun pushInBackground(context: Context) {
@@ -117,6 +139,7 @@ object GitSync {
                     appContext.getString(R.string.gitsync_toast_upload_failed, result.detail),
                     long = true
                 )
+                Status.NOT_CONFIGURED -> toast(appContext, result.detail, long = true)
                 else -> {}
             }
         }
@@ -128,7 +151,7 @@ object GitSync {
 
     fun testConnection(context: Context): Result {
         val config = GitSyncConfig(context)
-        val api = api(config) ?: return Result(Status.NOT_CONFIGURED)
+        val api = api(config) ?: return notConfigured(context, config)
         return try {
             val isPrivate = api.checkRepository()
             if (!isPrivate) {
@@ -148,8 +171,8 @@ object GitSync {
     fun pull(context: Context, force: Boolean = false): Result {
         synchronized(LOCK) {
             val config = GitSyncConfig(context)
-            val api = api(config) ?: return Result(Status.NOT_CONFIGURED)
-            val localUri = config.localUri ?: return Result(Status.NOT_CONFIGURED)
+            val api = api(config) ?: return notConfigured(context, config)
+            val localUri = config.localUri ?: return notConfigured(context, config)
             val result = try {
                 val remote = api.download()
                 if (remote == null) {
@@ -197,8 +220,8 @@ object GitSync {
     fun push(context: Context, force: Boolean = false): Result {
         synchronized(LOCK) {
             val config = GitSyncConfig(context)
-            val api = api(config) ?: return Result(Status.NOT_CONFIGURED)
-            val localUri = config.localUri ?: return Result(Status.NOT_CONFIGURED)
+            val api = api(config) ?: return notConfigured(context, config)
+            val localUri = config.localUri ?: return notConfigured(context, config)
             val result = try {
                 val local = readLocal(context, localUri)
                 if (local.isEmpty()) {
@@ -268,8 +291,8 @@ object GitSync {
     fun resolveUseRemote(context: Context): Result {
         synchronized(LOCK) {
             val config = GitSyncConfig(context)
-            val api = api(config) ?: return Result(Status.NOT_CONFIGURED)
-            val localUri = config.localUri ?: return Result(Status.NOT_CONFIGURED)
+            val api = api(config) ?: return notConfigured(context, config)
+            val localUri = config.localUri ?: return notConfigured(context, config)
             try {
                 val local = readLocal(context, localUri)
                 var copyName = ""
@@ -302,7 +325,7 @@ object GitSync {
     fun resolveSaveRemoteCopy(context: Context, targetUri: Uri): Result {
         synchronized(LOCK) {
             val config = GitSyncConfig(context)
-            val api = api(config) ?: return Result(Status.NOT_CONFIGURED)
+            val api = api(config) ?: return notConfigured(context, config)
             return try {
                 val remote = api.download() ?: return Result(Status.REMOTE_MISSING)
                 writeLocal(context, targetUri, remote.bytes)
@@ -325,6 +348,25 @@ object GitSync {
         if (config.owner.isBlank() || config.repo.isBlank()) return null
         val token = config.readToken() ?: return null
         return GitHubApi(config.owner, config.repo, config.branch, config.path, token)
+    }
+
+    /**
+     * Says exactly what is missing, so the screen never fails in silence.
+     */
+    fun missingSetup(context: Context, config: GitSyncConfig): String? {
+        return when {
+            config.owner.isBlank() || config.repo.isBlank() -> context.getString(R.string.gitsync_missing_repo)
+            !config.hasToken() -> context.getString(R.string.gitsync_missing_token)
+            config.readToken() == null -> context.getString(R.string.gitsync_missing_token_unreadable)
+            config.localUri == null -> context.getString(R.string.gitsync_missing_file)
+            else -> null
+        }
+    }
+
+    private fun notConfigured(context: Context, config: GitSyncConfig): Result {
+        val detail = missingSetup(context, config) ?: context.getString(R.string.gitsync_status_not_configured)
+        config.lastStatus = detail
+        return Result(Status.NOT_CONFIGURED, detail)
     }
 
     private fun readLocal(context: Context, uri: Uri): ByteArray {
@@ -371,7 +413,9 @@ object GitSync {
 
     fun statusText(context: Context, result: Result, upload: Boolean): String {
         return when (result.status) {
-            Status.NOT_CONFIGURED -> context.getString(R.string.gitsync_status_not_configured)
+            Status.NOT_CONFIGURED -> result.detail.ifBlank {
+                context.getString(R.string.gitsync_status_not_configured)
+            }
             Status.UP_TO_DATE -> context.getString(R.string.gitsync_status_up_to_date)
             Status.DOWNLOADED -> context.getString(R.string.gitsync_status_downloaded)
             Status.UPLOADED -> context.getString(R.string.gitsync_status_uploaded)

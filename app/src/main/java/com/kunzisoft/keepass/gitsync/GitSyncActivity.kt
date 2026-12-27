@@ -164,9 +164,26 @@ class GitSyncActivity : StylishActivity() {
 
         conflictContainer.visibility = if (config.conflictPending) View.VISIBLE else View.GONE
 
+        val missing = GitSync.missingSetup(this, config)
+        findViewById<TextView>(R.id.gitsync_missing).apply {
+            text = missing ?: ""
+            visibility = if (missing != null) View.VISIBLE else View.GONE
+        }
+        findViewById<TextView>(R.id.gitsync_open_now).apply {
+            if (database.loaded && openUri != null) {
+                text = getString(
+                    if (config.isLinkedTo(openUri)) R.string.gitsync_open_now_linked else R.string.gitsync_open_now,
+                    displayName(openUri)
+                )
+                visibility = View.VISIBLE
+            } else {
+                visibility = View.GONE
+            }
+        }
+
         val status = config.lastStatus
         statusView.text = if (status.isBlank()) {
-            if (config.isConfigured()) "" else getString(R.string.gitsync_status_not_configured)
+            ""
         } else {
             getString(
                 R.string.gitsync_last_status,
@@ -199,7 +216,7 @@ class GitSyncActivity : StylishActivity() {
         }
         val newOwner = parts[0].trim()
         val newRepo = parts[1].trim().removeSuffix(".git")
-        val newBranch = branchInput.text?.toString()?.trim().orEmpty().ifBlank { "main" }
+        val newBranch = branchInput.text?.toString()?.trim().orEmpty()
         val newPath = pathInput.text?.toString()?.trim()?.trim('/').orEmpty().ifBlank { "cofre.kdbx" }
 
         val targetChanged = newOwner != config.owner || newRepo != config.repo ||

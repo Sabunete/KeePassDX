@@ -6,7 +6,7 @@
 
     <string name="gitsync_section_repo" translatable="false">Repositório privado do cofre</string>
     <string name="gitsync_repo_hint" translatable="false">usuário/repositório (ex.: Sabunete/meu-cofre)</string>
-    <string name="gitsync_branch_hint" translatable="false">Branch (main)</string>
+    <string name="gitsync_branch_hint" translatable="false">Branch (vazio usa o padrão do repositório)</string>
     <string name="gitsync_path_hint" translatable="false">Arquivo no repositório (cofre.kdbx)</string>
     <string name="gitsync_token_hint" translatable="false">Token do GitHub (github_pat_…)</string>
     <string name="gitsync_token_saved_hint" translatable="false">Token salvo. Cole outro só para trocar</string>
@@ -42,6 +42,13 @@
     <string name="gitsync_status_download_error" translatable="false">Não consegui baixar: %1$s</string>
     <string name="gitsync_status_upload_error" translatable="false">Não consegui enviar: %1$s</string>
     <string name="gitsync_status_copy_saved" translatable="false">Versão do GitHub salva em outro arquivo. Mescle no cofre e salve para enviar.</string>
+    <string name="gitsync_status_other_file" translatable="false">Este cofre não é o arquivo escolhido em Sincronizar com GitHub, então não foi enviado. Abra a tela e toque em Usar o cofre aberto agora.</string>
+    <string name="gitsync_missing_repo" translatable="false">Falta preencher o repositório (usuário/nome) e tocar em Salvar configurações.</string>
+    <string name="gitsync_missing_token" translatable="false">Falta colar o token e tocar em Salvar configurações.</string>
+    <string name="gitsync_missing_token_unreadable" translatable="false">Não consegui ler o token salvo neste aparelho. Cole o token de novo e toque em Salvar configurações.</string>
+    <string name="gitsync_missing_file" translatable="false">Falta escolher o arquivo do cofre neste aparelho (ou abrir o cofre uma vez, que ele é escolhido sozinho).</string>
+    <string name="gitsync_open_now" translatable="false">Cofre aberto agora: %1$s</string>
+    <string name="gitsync_open_now_linked" translatable="false">Cofre aberto agora: %1$s (é o que sincroniza)</string>
     <string name="gitsync_test_ok" translatable="false">Conexão certa: o repositório é privado e o token funciona.</string>
 
     <string name="gitsync_toast_downloaded" translatable="false">Cofre atualizado com a versão do GitHub</string>

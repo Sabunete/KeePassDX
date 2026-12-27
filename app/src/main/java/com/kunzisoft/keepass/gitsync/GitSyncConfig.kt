@@ -12,6 +12,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Build
+import android.provider.DocumentsContract
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
@@ -42,8 +43,9 @@ class GitSyncConfig(context: Context) {
         get() = prefs.getString(KEY_REPO, "") ?: ""
         set(value) = prefs.edit().putString(KEY_REPO, value.trim()).apply()
 
+    /** Empty means the repository's default branch */
     var branch: String
-        get() = prefs.getString(KEY_BRANCH, "main")?.ifBlank { "main" } ?: "main"
+        get() = prefs.getString(KEY_BRANCH, "") ?: ""
         set(value) = prefs.edit().putString(KEY_BRANCH, value.trim()).apply()
 
     var path: String
@@ -85,9 +87,23 @@ class GitSyncConfig(context: Context) {
         return owner.isNotBlank() && repo.isNotBlank() && localUri != null && hasToken()
     }
 
+    /** Repository and token are filled in (the device file may still be missing) */
+    fun hasRemote(): Boolean = owner.isNotBlank() && repo.isNotBlank() && hasToken()
+
     fun isLinkedTo(uri: Uri?): Boolean {
         val linked = localUri ?: return false
-        return uri != null && linked.toString() == uri.toString()
+        if (uri == null) return false
+        if (linked.toString() == uri.toString()) return true
+        if (Uri.decode(linked.toString()) == Uri.decode(uri.toString())) return true
+        // The same document can be reached through a tree URI or a document URI
+        return try {
+            linked.authority == uri.authority &&
+                    DocumentsContract.isDocumentUri(appContext, linked) &&
+                    DocumentsContract.isDocumentUri(appContext, uri) &&
+                    DocumentsContract.getDocumentId(linked) == DocumentsContract.getDocumentId(uri)
+        } catch (e: Exception) {
+            false
+        }
     }
 
     fun forgetSyncState() {

@@ -79,7 +79,8 @@ class GitHubApi(
         }
     }
 
-    private fun throwForCode(code: Int, message: String): Nothing {
+    private fun throwForCode(code: Int, rawMessage: String): Nothing {
+        val message = "GitHub $code: $rawMessage"
         when (code) {
             401, 403 -> throw AuthException(message, code)
             404 -> throw NotFoundException(message)
@@ -108,8 +109,8 @@ class GitHubApi(
      * Downloads the vault. Returns null if the file does not exist yet in the repository.
      */
     fun download(): RemoteFile? {
-        val url = "$API/repos/$owner/$repo/contents/${encodedPath()}?ref=" +
-                URLEncoder.encode(branch, "UTF-8")
+        val url = "$API/repos/$owner/$repo/contents/${encodedPath()}" +
+                (if (branch.isBlank()) "" else "?ref=" + URLEncoder.encode(branch, "UTF-8"))
         // The raw media type works for files up to 100 MB
         val connection = open(url, "GET", "application/vnd.github.raw+json")
         try {
@@ -134,6 +135,27 @@ class GitHubApi(
     }
 
     fun upload(filePath: String, bytes: ByteArray, expectedRemoteSha: String?, message: String): String {
+        return try {
+            upload(filePath, bytes, expectedRemoteSha, message, withBranch = true)
+        } catch (e: GitHubException) {
+            // A repository with no commit yet has no branch: create the file on the default branch
+            val branchProblem = e.message?.contains("branch", ignoreCase = true) == true ||
+                    e.message?.contains("empty", ignoreCase = true) == true
+            if (expectedRemoteSha == null && branchProblem && (e.httpCode == 404 || e.httpCode == 409 || e.httpCode == 422)) {
+                upload(filePath, bytes, null, message, withBranch = false)
+            } else {
+                throw e
+            }
+        }
+    }
+
+    private fun upload(
+        filePath: String,
+        bytes: ByteArray,
+        expectedRemoteSha: String?,
+        message: String,
+        withBranch: Boolean
+    ): String {
         val encoded = filePath.trim('/').split('/').joinToString("/") {
             URLEncoder.encode(it, "UTF-8").replace("+", "%20")
         }
@@ -141,7 +163,7 @@ class GitHubApi(
         val body = JSONObject().apply {
             put("message", message)
             put("content", Base64.encodeToString(bytes, Base64.NO_WRAP))
-            put("branch", branch)
+            if (withBranch && branch.isNotBlank()) put("branch", branch)
             if (expectedRemoteSha != null) put("sha", expectedRemoteSha)
         }.toString().toByteArray(Charsets.UTF_8)
         val connection = open(url, "PUT", "application/vnd.github+json")

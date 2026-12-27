@@ -24,7 +24,7 @@ fica fora dos backups do Android. Nada disso vai para o código.
 ## 1. Criar o repositório do cofre
 
 1. No GitHub, **New repository**, nome por exemplo `meu-cofre`, marque **Private**.
-2. Marque "Add a README" (o repositório precisa de pelo menos um commit e de um branch `main`).
+2. Pode marcar "Add a README" ou deixar vazio: o app cria o arquivo no branch padrão.
 3. Não suba nada mais: o app cria o `cofre.kdbx` no primeiro envio.
 
 ## 2. Criar o token (com acesso só a esse repositório)
@@ -57,7 +57,7 @@ atualizar é preciso desinstalar antes. Para o APK instalar por cima do anterior
 ## 4. Configurar no celular
 
 1. Abra o app > menu > **Sincronizar com GitHub**.
-2. Preencha `seu-usuário/meu-cofre`, branch `main`, arquivo `cofre.kdbx` e cole o token.
+2. Preencha `seu-usuário/meu-cofre`, deixe o branch vazio, arquivo `cofre.kdbx`, e cole o token.
    Toque **Salvar configurações** e depois **Testar conexão**.
 3. Escolha o arquivo do cofre neste aparelho:
    - **Já tem o cofre no celular:** "Escolher arquivo existente" e depois **Enviar ao GitHub**.

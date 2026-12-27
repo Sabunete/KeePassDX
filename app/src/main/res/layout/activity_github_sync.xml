@@ -65,11 +65,28 @@
                 </LinearLayout>
 
                 <TextView
+                    android:id="@+id/gitsync_missing"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:textStyle="bold"
+                    android:textColor="?attr/colorError"
+                    android:visibility="gone" />
+
+                <TextView
                     android:id="@+id/gitsync_status"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
+                    android:textIsSelectable="true"
                     android:textStyle="italic" />
+
+                <TextView
+                    android:id="@+id/gitsync_open_now"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:visibility="gone" />
 
                 <!-- Repository -->
                 <TextView
